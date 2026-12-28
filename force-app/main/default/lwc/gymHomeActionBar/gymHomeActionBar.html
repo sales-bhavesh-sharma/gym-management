@@ -1,0 +1,191 @@
+<template>
+    <div class="bz-action-bar slds-p-horizontal_medium slds-p-vertical_small slds-m-bottom_small">
+        <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-wrap">
+            <div class="slds-col">
+                <div class="slds-media slds-media_center">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="standard:customers" size="small" variant="inverse"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <span class="bz-bar-title">Body Zone — Quick Actions</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-col slds-grid slds-grid_vertical-align-center bz-actions-group">
+                <lightning-button-menu
+                    label="Export Sheets"
+                    icon-name="utility:download"
+                    variant="border-filled"
+                    menu-alignment="right"
+                    onselect={handleExportMenuSelect}>
+                    <lightning-menu-item value="monthly_attendance" label="Monthly Attendance"></lightning-menu-item>
+                    <lightning-menu-item value="cash_collection" label="Cash Collection"></lightning-menu-item>
+                    <lightning-menu-item value="client_details" label="Client Details"></lightning-menu-item>
+                </lightning-button-menu>
+                <lightning-button
+                    label="+ Register / Search Client"
+                    variant="neutral"
+                    onclick={handleOpenRegistration}>
+                </lightning-button>
+            </div>
+        </div>
+    </div>
+
+    <template if:true={showExportModal}>
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            class="slds-modal slds-fade-in-open slds-modal_small">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        variant="bare-inverse"
+                        class="slds-modal__close"
+                        onclick={handleCloseExportModal}>
+                    </lightning-button-icon>
+                    <h2 class="slds-modal__title slds-hyphenate">{exportModalTitle}</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium slds-is-relative">
+                    <template if:true={isExporting}>
+                        <lightning-spinner alternative-text="Generating Excel workbook..." size="medium"></lightning-spinner>
+                    </template>
+
+                    <template if:true={isRangeExportModal}>
+                        <lightning-combobox
+                            label="Period Type"
+                            value={periodType}
+                            options={periodTypeOptions}
+                            onchange={handlePeriodTypeChange}
+                            class="slds-m-bottom_small">
+                        </lightning-combobox>
+
+                        <!-- Specific Month -->
+                        <template if:true={isSpecificMonth}>
+                            <div class="slds-grid slds-gutters slds-m-bottom_small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Month"
+                                        value={selectedMonth}
+                                        options={monthOptions}
+                                        onchange={handleMonthChange}>
+                                    </lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Year"
+                                        value={selectedYear}
+                                        options={yearOptions}
+                                        onchange={handleYearChange}>
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Financial Year -->
+                        <template if:true={isFinancialYear}>
+                            <lightning-combobox
+                                label="Financial Year (Apr – Mar)"
+                                value={selectedFyStartYear}
+                                options={financialYearOptions}
+                                onchange={handleFyChange}
+                                class="slds-m-bottom_small">
+                            </lightning-combobox>
+                        </template>
+
+                        <!-- Calendar Year -->
+                        <template if:true={isCalendarYear}>
+                            <lightning-combobox
+                                label="Calendar Year (Jan – Dec)"
+                                value={selectedCalendarYear}
+                                options={yearOptions}
+                                onchange={handleCalendarYearChange}
+                                class="slds-m-bottom_small">
+                            </lightning-combobox>
+                        </template>
+
+                        <!-- Custom Month Range -->
+                        <template if:true={isCustomRange}>
+                            <div class="slds-grid slds-gutters slds-m-bottom_x-small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="From Month"
+                                        value={fromMonth}
+                                        options={monthOptions}
+                                        onchange={handleFromMonthChange}>
+                                    </lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="From Year"
+                                        value={fromYear}
+                                        options={yearOptions}
+                                        onchange={handleFromYearChange}>
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-gutters slds-m-bottom_small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="To Month"
+                                        value={toMonth}
+                                        options={monthOptions}
+                                        onchange={handleToMonthChange}>
+                                    </lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="To Year"
+                                        value={toYear}
+                                        options={yearOptions}
+                                        onchange={handleToYearChange}>
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template if:true={rangeValidationError}>
+                            <div class="slds-text-color_error slds-text-body_small slds-m-bottom_x-small">
+                                {rangeValidationError}
+                            </div>
+                        </template>
+
+                        <div class="slds-box slds-box_x-small slds-theme_shade slds-text-body_small">
+                            <strong>Selected Range:</strong> {rangeSummaryText}
+                        </div>
+                    </template>
+
+                    <template if:true={isClientDetailsModal}>
+                        <lightning-input
+                            type="checkbox"
+                            label="Include Expired Members"
+                            checked={includeExpired}
+                            onchange={handleIncludeExpiredChange}>
+                        </lightning-input>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleCloseExportModal}
+                        disabled={isExporting}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Download"
+                        icon-name="utility:download"
+                        variant="brand"
+                        class="slds-m-left_x-small"
+                        onclick={handleDownloadExport}
+                        disabled={isDownloadDisabled}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

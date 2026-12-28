@@ -1,0 +1,176 @@
+<template>
+    <lightning-card title="Front-Desk Check-In" icon-name="standard:event">
+        <div slot="actions" class="att-date-picker">
+            <lightning-input
+                type="date"
+                variant="label-hidden"
+                label="Attendance Date"
+                value={selectedDate}
+                onchange={handleDateChange}>
+            </lightning-input>
+        </div>
+
+        <div class="slds-p-horizontal_small slds-p-bottom_small">
+            <!-- Summary Strip & Mark Holiday Control -->
+            <div class="att-summary-strip slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-bottom_x-small">
+                <div class="att-summary-pills">
+                    <span class="att-pill att-pill-checkedin">Checked In: <strong>{checkedInCount}</strong></span>
+                    <span class="att-pill att-pill-inside">Currently Inside: <strong>{currentlyInsideCount}</strong></span>
+                </div>
+                <template if:false={isHoliday}>
+                    <lightning-button
+                        label="Mark Holiday"
+                        icon-name="utility:event"
+                        variant="neutral"
+                        onclick={handleMarkHoliday}
+                        class="att-holiday-btn">
+                    </lightning-button>
+                </template>
+            </div>
+
+            <!-- Gym Holiday Banner -->
+            <template if:true={isHoliday}>
+                <div class="att-holiday-banner slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-bottom_small">
+                    <div>
+                        <lightning-icon icon-name="utility:event" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        <strong>Gym Holiday — {selectedDate}</strong>
+                    </div>
+                    <lightning-button
+                        label="Remove Holiday"
+                        variant="destructive-text"
+                        onclick={handleRemoveHoliday}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- Search-to-Check-In Flow (Hidden on Holiday) -->
+            <template if:false={isHoliday}>
+                <div class="att-search-wrapper slds-m-bottom_x-small">
+                    <lightning-input
+                        type="search"
+                        variant="label-hidden"
+                        label="Search Members"
+                        placeholder="Search member name or phone..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}>
+                    </lightning-input>
+
+                    <!-- Search Dropdown Results (shown when >= 2 chars typed) -->
+                    <template if:true={showSearchResults}>
+                        <div class="att-search-dropdown">
+                            <template if:true={hasSearchMatches}>
+                                <template for:each={searchMatches} for:item="m">
+                                    <div key={m.memberId} class="att-search-row slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                                        <div class="att-member-info slds-truncate">
+                                            <div class="att-member-name-text">{m.memberName}</div>
+                                            <div class="att-member-meta">
+                                                <span class="att-phone">{m.phone}</span>
+                                                <template if:true={m.hasDue}>
+                                                    <span
+                                                        class="slds-badge slds-theme_error att-due-badge"
+                                                        title="Click to collect due payment"
+                                                        data-id={m.memberId}
+                                                        data-name={m.memberName}
+                                                        onclick={handleCollectDue}>
+                                                        Due ₹{m.pendingDue}
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <template if:false={m.isCheckedIn}>
+                                                <lightning-button
+                                                    label="Check In"
+                                                    variant="success"
+                                                    data-id={m.memberId}
+                                                    onclick={handleCheckIn}>
+                                                </lightning-button>
+                                            </template>
+                                            <template if:true={m.isCheckedIn}>
+                                                <lightning-button
+                                                    label="Checked In"
+                                                    variant="neutral"
+                                                    disabled>
+                                                </lightning-button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                            <template if:false={hasSearchMatches}>
+                                <div class="slds-p-around_small slds-text-align_center slds-text-color_weak att-empty-search">
+                                    No active members match "{searchTerm}".
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Checked-In List (Default View) -->
+            <div class="att-scroll-list">
+                <template if:true={hasCheckedInMembers}>
+                    <template for:each={checkedInMembers} for:item="m">
+                        <div key={m.memberId} class="att-member-row slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                            <div class="att-member-info slds-truncate">
+                                <a href="javascript:void(0);" data-id={m.memberId} onclick={handleNavigateMember} class="att-member-name">
+                                    {m.memberName}
+                                </a>
+                                <div class="att-member-meta">
+                                    <span class="att-phone">{m.phone}</span>
+                                    <template if:true={m.hasDue}>
+                                        <span
+                                            class="slds-badge slds-theme_error att-due-badge"
+                                            title="Click to collect due payment"
+                                            data-id={m.memberId}
+                                            data-name={m.memberName}
+                                            onclick={handleCollectDue}>
+                                            Due ₹{m.pendingDue}
+                                        </span>
+                                    </template>
+                                </div>
+                                <div class="att-time-line">
+                                    <span class="att-time-chip">In: {m.checkInTime}</span>
+                                    <template if:true={m.hasCheckOut}>
+                                        <span class="att-time-chip att-time-chip-out">Out: {m.checkOutTime}</span>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="att-btn-group slds-grid slds-grid_vertical-align-center">
+                                <template if:false={m.hasCheckOut}>
+                                    <lightning-button
+                                        label="Check Out"
+                                        variant="brand-outline"
+                                        data-id={m.memberId}
+                                        onclick={handleCheckOut}>
+                                    </lightning-button>
+                                </template>
+                                <lightning-button-icon
+                                    icon-name="utility:undo"
+                                    size="small"
+                                    variant="bare"
+                                    alternative-text="Undo Check-In"
+                                    title="Undo accidental check-in"
+                                    data-id={m.memberId}
+                                    onclick={handleUndoCheckIn}>
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+
+                <template if:false={hasCheckedInMembers}>
+                    <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak att-empty-state">
+                        <template if:true={isHoliday}>
+                            Gym is marked as Holiday for {selectedDate}.
+                        </template>
+                        <template if:false={isHoliday}>
+                            No check-ins yet for {selectedDate}. Search a member above to check them in.
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+    </lightning-card>
+</template>

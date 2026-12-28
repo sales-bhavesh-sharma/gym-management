@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Gym_Members</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>CONTACT.PHONE1</columns>
+    <columns>Payment_Status__c</columns>
+    <columns>Membership_End_Date__c</columns>
+    <columns>Total_Plan_Amount__c</columns>
+    <columns>Total_Amount_Paid__c</columns>
+    <columns>Total_Pending_Due__c</columns>
+    <columns>Assigned_Trainer__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>CONTACT.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Contact.Member</value>
+    </filters>
+    <label>Gym Members</label>
+    <sharedTo>
+        <allInternalUsers/>
+    </sharedTo>
+</ListView>

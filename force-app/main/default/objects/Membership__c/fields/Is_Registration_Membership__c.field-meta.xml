@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Registration_Membership__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Checked when this membership was created during the member's first-time registration. Used by the Admission Form PDF so renewals and expired plans are excluded.</description>
+    <label>Registration Membership</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Pending_Due__c</fullName>
+    <label>Total Pending Due</label>
+    <type>Currency</type>
+    <precision>12</precision>
+    <scale>2</scale>
+    <formula>MAX(0, BLANKVALUE(Total_Plan_Amount__c, 0) - BLANKVALUE(Total_Amount_Paid__c, 0))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <description>Formula (Currency): Total_Plan_Amount__c - Total_Amount_Paid__c. Avoids cross-object Roll-Up limitation; used for Due Amount Report.</description>
+</CustomField>

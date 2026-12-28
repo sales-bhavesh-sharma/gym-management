@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Payment_Date__c</fullName>
+    <label>Last Payment Date</label>
+    <type>Summary</type>
+    <summarizedField>Payment__c.Payment_Date__c</summarizedField>
+    <summaryForeignKey>Payment__c.Member__c</summaryForeignKey>
+    <summaryOperation>MAX</summaryOperation>
+    <description>Roll-Up Summary: MAX(Payment_Date__c) — shows the most recent payment date for this member.</description>
+</CustomField>

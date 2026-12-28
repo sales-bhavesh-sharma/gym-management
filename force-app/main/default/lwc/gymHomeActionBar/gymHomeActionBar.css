@@ -1,0 +1,16 @@
+.bz-action-bar {
+    background: linear-gradient(135deg, #e87a14 0%, #c9510c 100%);
+    border-radius: 0.5rem;
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.bz-bar-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.bz-actions-group {
+    gap: 0.5rem;
+}

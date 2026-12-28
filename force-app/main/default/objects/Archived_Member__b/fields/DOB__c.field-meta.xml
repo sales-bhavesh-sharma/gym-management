@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DOB__c</fullName>
+    <label>Date of Birth</label>
+    <type>DateTime</type>
+    <description>Member birthdate stored as DateTime (midnight UTC) for Big Object compatibility.</description>
+</CustomField>

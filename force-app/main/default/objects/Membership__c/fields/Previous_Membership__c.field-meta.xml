@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Previous_Membership__c</fullName>
+    <label>Previous Membership</label>
+    <type>Lookup</type>
+    <referenceTo>Membership__c</referenceTo>
+    <relationshipLabel>Subsequent Memberships</relationshipLabel>
+    <relationshipName>Subsequent_Memberships</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Membership__c.Member__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Member__c</valueField>
+        </filterItems>
+        <infoMessage>Previous Membership must belong to the same Member.</infoMessage>
+        <isOptional>true</isOptional>
+    </lookupFilter>
+    <description>Self-Lookup auto-linked by Before-Save Flow to the member's prior plan for returning-client gap calculation.</description>
+</CustomField>

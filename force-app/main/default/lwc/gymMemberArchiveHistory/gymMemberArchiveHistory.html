@@ -1,0 +1,41 @@
+<template>
+    <lightning-card title="Cold Storage Archive History" icon-name="standard:archive">
+        <div class="slds-p-horizontal_small slds-p-bottom_small">
+            <template if:true={hasArchive}>
+                <div class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                    Archived Snapshot • Lifetime Paid: <strong>{formattedLifetimePaid}</strong>
+                </div>
+
+                <template if:true={hasMemberships}>
+                    <div class="slds-text-title_caps slds-m-bottom_xx-small">
+                        Archived Memberships ({memberships.length})
+                    </div>
+                    <lightning-datatable
+                        key-field="key"
+                        data={memberships}
+                        columns={membershipColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+
+                <template if:true={hasPayments}>
+                    <div class="slds-text-title_caps slds-m-top_small slds-m-bottom_xx-small">
+                        Archived Payments ({payments.length})
+                    </div>
+                    <lightning-datatable
+                        key-field="key"
+                        data={payments}
+                        columns={paymentColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+            </template>
+
+            <template if:false={hasArchive}>
+                <div class="slds-p-around_small slds-text-align_center slds-text-color_weak">
+                    No Cold Storage archive records for this member.
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

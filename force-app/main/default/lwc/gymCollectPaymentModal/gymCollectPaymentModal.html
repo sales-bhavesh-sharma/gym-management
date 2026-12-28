@@ -1,0 +1,114 @@
+<template>
+    <lightning-modal-header label={modalHeader}></lightning-modal-header>
+
+    <lightning-modal-body>
+        <div class="slds-is-relative">
+            <template if:true={isBusy}>
+                <lightning-spinner alternative-text="Processing..." size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={hasPlans}>
+                <template if:true={hasMultiplePlans}>
+                    <lightning-combobox
+                        label="Select Membership Plan"
+                        value={selectedMembershipId}
+                        options={planOptions}
+                        onchange={handlePlanChange}
+                        class="slds-m-bottom_small">
+                    </lightning-combobox>
+                </template>
+
+                <template if:true={selectedPlan}>
+                    <div class="pay-summary-card slds-box slds-box_x-small slds-m-bottom_medium">
+                        <div class="pay-summary-title">
+                            {selectedPlan.name} • {selectedPlan.packageName} • Ends: {formattedEndDate}
+                        </div>
+                        <div class="pay-summary-metrics">
+                            <span>Fee: <strong>{formattedFee}</strong></span>
+                            <span>Paid: <strong>{formattedPaid}</strong></span>
+                            <span class="pay-due-text">Due: <strong>{formattedBalanceDue}</strong></span>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-input
+                    type="number"
+                    label="Amount Paying Now (₹)"
+                    formatter="currency"
+                    currency-code="INR"
+                    step="1"
+                    min="1"
+                    value={amount}
+                    required
+                    onchange={handleAmountChange}
+                    class="slds-m-bottom_xx-small">
+                </lightning-input>
+
+                <div class={remainingHelperClass}>
+                    {remainingHelperText}
+                </div>
+
+                <div class="slds-form-element slds-m-top_small slds-m-bottom_small">
+                    <label class="slds-form-element__label">Mode of Payment</label>
+                    <div class="pay-mode-pills">
+                        <template for:each={paymentModeButtons} for:item="mode">
+                            <button
+                                key={mode.value}
+                                type="button"
+                                class={mode.cssClass}
+                                data-value={mode.value}
+                                onclick={handleModeSelect}>
+                                {mode.label}
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="slds-grid slds-gutters slds-m-bottom_small">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="date"
+                            label="Payment Date"
+                            value={paymentDate}
+                            required
+                            onchange={handleDateChange}>
+                        </lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="text"
+                            label="Notes / UPI Ref"
+                            placeholder="Optional reference..."
+                            value={notes}
+                            onchange={handleNotesChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={hasPlans}>
+                <template if:false={isBusy}>
+                    <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak">
+                        No unpaid memberships found for {memberName}.
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-modal-body>
+
+    <lightning-modal-footer>
+        <lightning-button
+            label="Cancel"
+            variant="neutral"
+            onclick={handleCancel}
+            disabled={isBusy}>
+        </lightning-button>
+        <lightning-button
+            label="Collect Payment"
+            variant="brand"
+            class="slds-m-left_x-small"
+            onclick={handleSave}
+            disabled={isSaveDisabled}>
+        </lightning-button>
+    </lightning-modal-footer>
+</template>
