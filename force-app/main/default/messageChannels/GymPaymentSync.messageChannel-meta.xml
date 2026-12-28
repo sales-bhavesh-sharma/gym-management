@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lightning Message Channel to sync due payment collection between Pending Dues and Daily Attendance components.</description>
+    <isExposed>true</isExposed>
+    <lightningMessageFields>
+        <description>Contact ID of the member whose payment was collected.</description>
+        <fieldName>contactId</fieldName>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <description>Action type identifier (e.g., PAYMENT_COLLECTED).</description>
+        <fieldName>actionType</fieldName>
+    </lightningMessageFields>
+    <masterLabel>GymPaymentSync</masterLabel>
+</LightningMessageChannel>

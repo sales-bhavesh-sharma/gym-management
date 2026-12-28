@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BMI__c</fullName>
+    <label>BMI</label>
+    <type>Number</type>
+    <precision>4</precision>
+    <scale>2</scale>
+    <formula>IF(AND(Height_cm__c &gt; 0, Weight_kg__c &gt; 0), Weight_kg__c / ((Height_cm__c / 100) * (Height_cm__c / 100)), NULL)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <description>Auto-calculated Body Mass Index.</description>
+</CustomField>

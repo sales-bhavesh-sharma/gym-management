@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Arm_Left_cm__c</fullName>
+    <label>Arm Left (cm)</label>
+    <type>Number</type>
+    <precision>5</precision>
+    <scale>2</scale>
+    <description>Left arm body measurement in centimeters.</description>
+</CustomField>

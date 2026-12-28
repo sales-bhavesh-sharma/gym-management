@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Valid_DOB</fullName>
+    <active>true</active>
+    <description>Ensures Date of Birth is in the past and the member/trainer is at least 12 years old.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Birthdate)), OR(Birthdate &gt;= TODAY(), YEAR(TODAY()) - YEAR(Birthdate) &lt; 12))</errorConditionFormula>
+    <errorDisplayField>Birthdate</errorDisplayField>
+    <errorMessage>Date of Birth must be in the past (minimum age 12).</errorMessage>
+</ValidationRule>

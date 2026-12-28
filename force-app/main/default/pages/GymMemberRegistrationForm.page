@@ -1,0 +1,521 @@
+<apex:page controller="GymRegistrationFormController"
+           renderAs="pdf"
+           applyHtmlTag="false"
+           showHeader="false"
+           sidebar="false"
+           standardStylesheets="false">
+<html>
+<head>
+    <style type="text/css">
+        @page {
+            size: A4 portrait;
+            margin: 10mm 11mm 10mm 11mm;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9.5px;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+        table.header-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-bottom: 8px;
+        }
+        .logo-cell {
+            width: 95px;
+            vertical-align: top;
+            text-align: left;
+        }
+        .logo-img {
+            width: 82px;
+            height: 82px;
+            display: block;
+        }
+        .title-cell {
+            vertical-align: top;
+            text-align: center;
+            padding-top: 6px;
+        }
+        .form-title {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1e2433;
+            margin: 0 0 12px 0;
+        }
+        .reg-meta {
+            text-align: left;
+            padding-left: 160px;
+            font-size: 9.5px;
+            line-height: 2;
+        }
+        .photo-cell {
+            width: 104px;
+            vertical-align: top;
+            text-align: right;
+        }
+        .photo-box {
+            width: 96px;
+            height: 116px;
+            border: 1.5px solid #475569;
+            background-color: #f8fafc;
+            text-align: center;
+            vertical-align: middle;
+            padding: 2px;
+        }
+        .photo-img {
+            width: 90px;
+            height: 110px;
+            display: block;
+            margin: 0 auto;
+        }
+        .photo-text {
+            font-size: 16px;
+            color: #475569;
+            font-weight: normal;
+        }
+        table.dotted-fields {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+        }
+        table.dotted-fields td {
+            padding: 4px 2px 3px 2px;
+            font-size: 9.5px;
+            vertical-align: bottom;
+        }
+        .field-val {
+            border-bottom: 1px dotted #475569;
+            font-weight: bold;
+            color: #0f172a;
+            padding-left: 4px;
+        }
+        .field-lbl {
+            white-space: nowrap;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        table.pkg-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0 8px 0;
+        }
+        table.pkg-table th {
+            border: 1px solid #334155;
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-size: 9.5px;
+            font-weight: bold;
+            padding: 5px 6px;
+            text-align: center;
+        }
+        table.pkg-table td {
+            border: 1px solid #334155;
+            padding: 4px 6px;
+            font-size: 9px;
+            height: 15px;
+        }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .bold { font-weight: bold; }
+        table.office-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 1px solid #475569;
+            margin-bottom: 6px;
+        }
+        table.office-tbl td {
+            padding: 4px 2px;
+            font-size: 9px;
+            vertical-align: bottom;
+        }
+        .office-heading {
+            font-weight: bold;
+            font-size: 9.5px;
+            margin-bottom: 2px;
+        }
+        .sig-box-label {
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            vertical-align: bottom;
+            padding-bottom: 4px;
+        }
+        .rules-badge-wrap {
+            text-align: center;
+            margin: 4px 0 4px 0;
+        }
+        .rules-badge {
+            display: inline-block;
+            background-color: #5b647d;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 10px;
+            padding: 2px 14px;
+            border-radius: 6px;
+        }
+        table.rules-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        table.rules-tbl td {
+            width: 50%;
+            vertical-align: top;
+            font-size: 7.4px;
+            line-height: 1.32;
+            color: #1e293b;
+            padding: 0 8px 0 0;
+        }
+        table.rules-tbl td.right-col {
+            padding: 0 0 0 10px;
+        }
+        .rule-item {
+            margin-bottom: 4px;
+        }
+        .member-sig-line {
+            text-align: right;
+            font-size: 9px;
+            font-weight: bold;
+            margin-top: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #475569;
+        }
+        .footnote {
+            font-size: 7.8px;
+            color: #1e293b;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        .doc-preview-title {
+            font-weight: bold;
+            font-size: 11px;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            border-left: 4px solid #5b647d;
+            padding: 5px 8px;
+            margin-bottom: 10px;
+        }
+        .doc-preview-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+        .doc-preview-img {
+            width: 480px;
+            display: block;
+            margin: 0 auto;
+        }
+        table.attach-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+        table.attach-tbl th {
+            background-color: #5b647d;
+            color: #ffffff;
+            font-size: 8.5px;
+            padding: 4px 6px;
+            border: 1px solid #5b647d;
+            text-align: left;
+        }
+        table.attach-tbl td {
+            border: 1px solid #cbd5e1;
+            padding: 4px 6px;
+            font-size: 8.5px;
+        }
+    </style>
+</head>
+<body>
+    <apex:outputPanel rendered="{!member == null}">
+        <p style="color:#c23934; font-weight:bold;">No member record found. Please pass a valid Contact ID.</p>
+    </apex:outputPanel>
+
+    <apex:outputPanel rendered="{!member != null}">
+        <!-- PAGE 1: ADMISSION FORM -->
+        <table class="header-tbl">
+            <tr>
+                <td class="logo-cell">
+                    <apex:outputPanel rendered="{!hasLogo}">
+                        <img src="/sfc/servlet.shepherd/version/download/{!logoVersionId}"
+                             width="82"
+                             height="82"
+                             class="logo-img"
+                             alt="Body Zone Logo"/>
+                    </apex:outputPanel>
+                    <apex:outputPanel rendered="{!NOT(hasLogo)}">
+                        <div style="font-weight:bold; color:#5b647d; font-size:12px;">BODY ZONE<br/>THE HEALTH CLUB</div>
+                    </apex:outputPanel>
+                </td>
+                <td class="title-cell">
+                    <div class="form-title">ADMISSION FORM</div>
+                    <div class="reg-meta">
+                        <strong>Reg. No.:</strong>&nbsp;{!member.Registration_Number__c}<br/>
+                        <strong>Date:</strong>&nbsp;
+                        <apex:outputText value="{0,date,dd-MMM-yyyy}">
+                            <apex:param value="{!IF(member.Date_of_Joining__c != null, member.Date_of_Joining__c, TODAY())}"/>
+                        </apex:outputText>
+                    </div>
+                </td>
+                <td class="photo-cell">
+                    <table style="border-collapse:collapse; margin-left:auto; width:96px;">
+                        <tr>
+                            <td class="photo-box">
+                                <apex:outputPanel rendered="{!hasPhoto}">
+                                    <img src="/sfc/servlet.shepherd/version/download/{!photoVersionId}"
+                                         width="90"
+                                         height="110"
+                                         class="photo-img"
+                                         alt="Member Photo"/>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!NOT(hasPhoto)}">
+                                    <span class="photo-text">Photo</span>
+                                </apex:outputPanel>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Member Details (Dotted Underline Style) -->
+        <table class="dotted-fields">
+            <tr>
+                <td class="field-lbl" style="width:14%;">Name in full:</td>
+                <td class="field-val" style="width:58%;">{!member.Name}</td>
+                <td class="field-lbl" style="width:6%; padding-left:10px;">Sex:</td>
+                <td class="field-val" style="width:22%;">{!member.Gender__c}</td>
+            </tr>
+        </table>
+        <table class="dotted-fields">
+            <tr>
+                <td class="field-lbl" style="width:10%;">Address:</td>
+                <td class="field-val" style="width:90%;">{!formattedAddress}</td>
+            </tr>
+        </table>
+        <table class="dotted-fields">
+            <tr>
+                <td class="field-lbl" style="width:7%;">Mob.:</td>
+                <td class="field-val" style="width:33%;">{!member.Phone}</td>
+                <td class="field-lbl" style="width:9%; padding-left:10px;">E-Mail:</td>
+                <td class="field-val" style="width:51%;">{!member.Email}</td>
+            </tr>
+        </table>
+        <table class="dotted-fields">
+            <tr>
+                <td class="field-lbl" style="width:6%;">Age:</td>
+                <td class="field-val" style="width:12%;">
+                    <apex:outputPanel rendered="{!member.Age__c != null}">{!ROUND(member.Age__c, 0)}</apex:outputPanel>
+                </td>
+                <td class="field-lbl" style="width:14%; padding-left:10px;">Date of birth:</td>
+                <td class="field-val" style="width:24%;">
+                    <apex:outputText value="{0,date,dd-MMM-yyyy}">
+                        <apex:param value="{!member.Birthdate}"/>
+                    </apex:outputText>
+                </td>
+                <td class="field-lbl" style="width:22%; padding-left:10px;">Married/Unmarried:</td>
+                <td class="field-val" style="width:22%;">{!member.Marital_Status__c}</td>
+            </tr>
+        </table>
+
+        <!-- Package Table (Exact 3 Columns) -->
+        <table class="pkg-table">
+            <thead>
+                <tr>
+                    <th style="width:30%;">Name of Package</th>
+                    <th style="width:42%;">Duration</th>
+                    <th style="width:28%;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="center">Admission Fees</td>
+                    <td class="center">&nbsp;</td>
+                    <td class="right">&nbsp;</td>
+                </tr>
+                <apex:repeat value="{!recentMemberships}" var="m">
+                    <tr>
+                        <td class="center bold">{!m.Package__c}</td>
+                        <td class="center">
+                            <apex:outputText value="{0,date,dd-MMM-yyyy}">
+                                <apex:param value="{!m.Start_Date__c}"/>
+                            </apex:outputText>
+                            &nbsp;&nbsp;<strong>To</strong>&nbsp;&nbsp;
+                            <apex:outputText value="{0,date,dd-MMM-yyyy}">
+                                <apex:param value="{!m.End_Date__c}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="right bold">Rs. {!m.Plan_Amount__c}</td>
+                    </tr>
+                </apex:repeat>
+                <apex:repeat value="{!blankPackageRows}" var="b">
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td class="center">To</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                </apex:repeat>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td class="right bold">Service Tax</td>
+                    <td class="right">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td class="right bold">Total</td>
+                    <td class="right bold">
+                        <apex:outputPanel rendered="{!hasMembership}">Rs. {!grandTotalAmount}</apex:outputPanel>
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td class="right bold">Grand Total</td>
+                    <td class="right bold">
+                        <apex:outputPanel rendered="{!hasMembership}">Rs. {!grandTotalAmount}</apex:outputPanel>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- For Office Use Only + Signature -->
+        <div class="office-heading">For Office Use Only:</div>
+        <table class="office-tbl">
+            <tr>
+                <td style="width:76%;">
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr>
+                            <td class="field-lbl" style="width:16%;">Amount Paid:</td>
+                            <td class="field-val" style="width:18%;">
+                                <apex:outputPanel rendered="{!hasMembership}">Rs. {!totalPaidAmount}</apex:outputPanel>
+                            </td>
+                            <td class="field-lbl" style="width:12%; padding-left:8px;">Rec. No.:</td>
+                            <td class="field-val" style="width:20%;">
+                                <apex:outputPanel rendered="{!hasPayments}">{!latestPayment.Name}</apex:outputPanel>
+                            </td>
+                            <td class="field-lbl" style="width:9%; padding-left:8px;">Date:</td>
+                            <td class="field-val" style="width:25%;">
+                                <apex:outputPanel rendered="{!hasPayments}">
+                                    <apex:outputText value="{0,date,dd-MMM-yyyy}">
+                                        <apex:param value="{!latestPayment.Payment_Date__c}"/>
+                                    </apex:outputText>
+                                </apex:outputPanel>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="field-lbl">Balance:</td>
+                            <td class="field-val">
+                                <apex:outputPanel rendered="{!hasMembership}">Rs. {!totalBalanceDue}</apex:outputPanel>
+                            </td>
+                            <td class="field-lbl" style="padding-left:8px;">Payable Date:</td>
+                            <td class="field-val" colspan="3">&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td class="field-lbl">Bal. Received On Date:</td>
+                            <td class="field-val">&nbsp;</td>
+                            <td class="field-lbl" style="padding-left:8px;">Rec. No.:</td>
+                            <td class="field-val">&nbsp;</td>
+                            <td class="field-lbl" style="padding-left:8px;">Sign.:</td>
+                            <td class="field-val">&nbsp;</td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="sig-box-label" style="width:24%;">
+                    Signature
+                </td>
+            </tr>
+        </table>
+
+        <!-- Rules (20 rules in 2 columns) -->
+        <div class="rules-badge-wrap">
+            <span class="rules-badge">Rules</span>
+        </div>
+        <table class="rules-tbl">
+            <tr>
+                <td>
+                    <div class="rule-item">1. Rights of admission reserved.</div>
+                    <div class="rule-item">2. All fees will be received strictly in advance. Fees once paid will not be refunded or transferred under any circumstances.</div>
+                    <div class="rule-item">3. Validity of the expiry date of the membership is mentioned on the receipt. In case of any delay in the commencement of the program, members should inform the health club in writing one day in advance. Failure to do so will be at the member's own risk.</div>
+                    <div class="rule-item">4. Members shall use equipment facilities with due care and caution and keep the same in the proper place after use.</div>
+                    <div class="rule-item">5. Any loss or damage to the equipment/facility resulting from careless handling will have to be made good by the members concerned.</div>
+                    <div class="rule-item">6. Members can carry out their own workout pattern at their own risk. Management is not responsible for any accidental damage due to unadvised exercise schedule or use of exercise equipment.</div>
+                    <div class="rule-item">7. No extra facilities will be provided to any specific member/s.</div>
+                    <div class="rule-item">8. Members shall avail of the facilities at their own risk and liability and the health club will not be liable for any loss or damage to the same.</div>
+                    <div class="rule-item">9. Members enrolling by not disclosing a history of previous illness / ailments / operations / prior diet program / post pregnancy will do so at their own risk.</div>
+                    <div class="rule-item">10. During the program, regular medical check-up, treatment and payment of it will be borne by the member.</div>
+                </td>
+                <td class="right-col">
+                    <div class="rule-item">11. During work in progress / renovation / extension of the facilities of particular programs / location will be provided according to the management decision.</div>
+                    <div class="rule-item">12. Members are not allowed to carry any valuables / electronic gadgets / belongings in the gymnasium premises.</div>
+                    <div class="rule-item">13. No proceedings will lie in any courts, forum or tribunal unless the dispute is referred to the arbitrator appointed by Body Zone The Health Club, whose decision will be final and binding on you.</div>
+                    <div class="rule-item">14. Management holds full rights to reduce the premises and timings available of any facility in case of any unavoidable circumstances.</div>
+                    <div class="rule-item">15. Dress code:<br/>
+                        &nbsp;&nbsp;&nbsp;&nbsp;A: For ladies: Slacks / Tights and T-shirt, Tracksuit, exercise shoes.<br/>
+                        &nbsp;&nbsp;&nbsp;&nbsp;B: For gents: Tracksuits / shorts and T-shirts, exercise shoes.</div>
+                    <div class="rule-item">16. Members should maintain complete silence in the Health Club premises.</div>
+                    <div class="rule-item">17. All programs are for indoor use only.</div>
+                    <div class="rule-item">18. Results vary from person to person.</div>
+                    <div class="rule-item">19. Rules and regulations of Body Zone The Health Club chain which may be enforced from time to time are subject to change according to prevailing local conditions of each branch.</div>
+                    <div class="rule-item">20. Use of mobile phones is strictly prohibited in the gym area.</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="member-sig-line">
+            Member's Sig.&nbsp;&nbsp;___________________________________
+        </div>
+        <div class="footnote">
+            Short term and long term packages available. If a member fails to avail gym membership for a prolonged period, then membership activation will automatically start 3 months from the date of payment.
+        </div>
+
+        <!-- PAGE 2+: SUPPORTING DOCUMENTS & OPTIONAL ATTACHMENTS -->
+        <apex:outputPanel rendered="{!hasDocuments}">
+            <div class="page-break">
+                <div class="doc-preview-title">Attached Documents &amp; Supporting Records — {!member.Name} ({!member.Registration_Number__c})</div>
+                <table class="attach-tbl">
+                    <thead>
+                        <tr>
+                            <th>Document Title</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Uploaded Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <apex:repeat value="{!documents}" var="doc">
+                            <tr>
+                                <td>{!doc.title}</td>
+                                <td>{!doc.fileExtension}</td>
+                                <td>{!doc.sizeLabel}</td>
+                                <td>{!doc.createdDateStr}</td>
+                            </tr>
+                        </apex:repeat>
+                    </tbody>
+                </table>
+
+                <apex:repeat value="{!documents}" var="doc">
+                    <apex:outputPanel rendered="{!doc.isImage}">
+                        <div style="margin-top:14px; page-break-inside:avoid;">
+                            <div class="doc-preview-title">Supporting Document: {!doc.title} ({!doc.fileExtension})</div>
+                            <div class="doc-preview-box">
+                                <img src="/sfc/servlet.shepherd/version/download/{!doc.versionId}"
+                                     width="480"
+                                     class="doc-preview-img"
+                                     alt="{!doc.title}"/>
+                            </div>
+                        </div>
+                    </apex:outputPanel>
+                </apex:repeat>
+            </div>
+        </apex:outputPanel>
+    </apex:outputPanel>
+</body>
+</html>
+</apex:page>

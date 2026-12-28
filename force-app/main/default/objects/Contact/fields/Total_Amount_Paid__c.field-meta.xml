@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Amount_Paid__c</fullName>
+    <label>Total Amount Paid</label>
+    <type>Summary</type>
+    <summarizedField>Payment__c.Amount__c</summarizedField>
+    <summaryForeignKey>Payment__c.Member__c</summaryForeignKey>
+    <summaryOperation>SUM</summaryOperation>
+    <description>Roll-Up Summary: SUM of all Payment.Amount__c records linked to this Member. Requires Payment__c Master-Detail to be deployed first.</description>
+</CustomField>

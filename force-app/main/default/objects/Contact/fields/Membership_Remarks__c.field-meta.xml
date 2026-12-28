@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Membership_Remarks__c</fullName>
+    <label>Membership Status Remarks</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>Captures pause/hold or renewal notes (e.g., Out of Jaipur / Renew Start).</description>
+</CustomField>

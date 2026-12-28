@@ -1,0 +1,58 @@
+.pay-summary-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+}
+
+.pay-summary-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.pay-summary-metrics {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.pay-due-text {
+    color: #c23934;
+}
+
+.pay-fully-paid {
+    color: #2e844a;
+    font-weight: 600;
+}
+
+.pay-mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+}
+
+.pay-pill {
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155;
+    border-radius: 1rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pay-pill:hover {
+    border-color: #0176d3;
+    color: #0176d3;
+}
+
+.pay-pill-active {
+    background-color: #0176d3;
+    border-color: #0176d3;
+    color: #ffffff;
+    font-weight: 600;
+}

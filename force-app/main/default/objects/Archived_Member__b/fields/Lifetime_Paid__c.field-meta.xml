@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lifetime_Paid__c</fullName>
+    <label>Lifetime Paid</label>
+    <type>Number</type>
+    <precision>12</precision>
+    <scale>2</scale>
+    <description>Total lifetime amount paid (INR) stored as Number for Big Object compatibility.</description>
+</CustomField>

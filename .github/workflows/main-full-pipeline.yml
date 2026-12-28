@@ -1,0 +1,144 @@
+name: Main Full CI/CD Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEVHUB_ALIAS: devhub
+  TARGET_ALIAS: gym-target
+  SCRATCH_ALIAS: ci-main-scratch
+  MIN_COVERAGE: 95
+
+jobs:
+  main-full-checks:
+    name: Full PMD, All UI Tests & Full Apex Coverage -> Validate & Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 1. Clean workspace & checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+
+      - name: 1b. Remove leftover temporary folders
+        run: |
+          rm -rf changed-sources playwright-report test-results devhub.auth target.auth pmd-results.json test-results.json
+
+      - name: 2. Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 3. Setup Java 17 (Temurin) for Apex PMD
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. Install Salesforce CLI & Code Analyzer (PMD)
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install @salesforce/plugin-code-analyzer
+
+      - name: 5. Install project dependencies & Playwright Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 6. Authorize Dev Hub & Target Gym Management Org
+        run: |
+          echo "${{ secrets.SF_DEVHUB_AUTH_URL }}" > devhub.auth
+          sf org login sfdx-url --sfdx-url-file devhub.auth --alias "$DEVHUB_ALIAS" --set-default-dev-hub
+          rm -f devhub.auth
+
+          echo "${{ secrets.SF_TARGET_AUTH_URL }}" > target.auth
+          sf org login sfdx-url --sfdx-url-file target.auth --alias "$TARGET_ALIAS"
+          rm -f target.auth
+
+      - name: 7. Create Scratch Org & Deploy Entire Package + Seed Data
+        run: |
+          sf org create scratch \
+            --definition-file config/project-scratch-def.json \
+            --alias "$SCRATCH_ALIAS" \
+            --duration-days 1 \
+            --target-dev-hub "$DEVHUB_ALIAS" \
+            --wait 15
+          sf project deploy start --source-dir force-app/main/default --target-org "$SCRATCH_ALIAS" --wait 15
+          sf org assign permset --name Gym_Manager_Admin --target-org "$SCRATCH_ALIAS"
+          sf apex run --file tests/e2e/seed_e2e_data.apex --target-org "$SCRATCH_ALIAS"
+
+      - name: 8. Run Full Apex PMD Scan (Fail on ANY Violation)
+        run: |
+          sf code-analyzer run --config-file code-analyzer.yml --rule-selector pmd:Apex --workspace force-app/main/default/classes --output-file pmd-results.json
+          VIOL_COUNT=$(node -e "const d = require('./pmd-results.json'); console.log((d.violations || []).length);")
+          echo "PMD violations found: $VIOL_COUNT"
+          if [ "$VIOL_COUNT" -gt 0 ]; then
+            echo "::error::Full Apex PMD scan found $VIOL_COUNT violation(s). Failing pipeline."
+            node -e "const d = require('./pmd-results.json'); for (const v of d.violations) { const l = v.locations?.[0] || {}; console.log(l.file + ':' + l.startLine + ' [' + v.rule + '] ' + v.message); }"
+            exit 1
+          fi
+
+      - name: 9. Run ALL Playwright UI & Negative Validation Tests on Scratch Org
+        env:
+          SF_TARGET_ORG: ci-main-scratch
+        run: |
+          npx playwright test
+
+      - name: 10. Upload Playwright Report on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: 11. Run ALL Apex Tests & Enforce 95% Coverage Gate
+        run: |
+          sf apex run test --test-level RunLocalTests --code-coverage --result-format json --wait 15 --target-org "$SCRATCH_ALIAS" > test-results.json
+          node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync('test-results.json', 'utf8');
+            const data = JSON.parse(raw.slice(raw.indexOf('{')));
+            const summary = data.result.summary;
+            console.log('Outcome:', summary.outcome);
+            console.log('Pass Rate:', summary.passRate);
+            console.log('Org Wide Coverage:', summary.orgWideCoverage);
+            const covNum = parseFloat(String(summary.orgWideCoverage || '0').replace('%', ''));
+            if (summary.outcome !== 'Passed') {
+              console.error('Apex tests failed.');
+              process.exit(1);
+            }
+            if (covNum < Number(process.env.MIN_COVERAGE)) {
+              console.error('Coverage ' + covNum + '% is below required ' + process.env.MIN_COVERAGE + '%.');
+              process.exit(1);
+            }
+          "
+
+      - name: 12. Validate Full Package in Gym Management Org (Dry-Run)
+        run: |
+          sf project deploy start --dry-run --source-dir force-app/main/default --target-org "$TARGET_ALIAS" --test-level RunLocalTests --wait 15
+
+      - name: 13. Deploy Full Package to Gym Management Org (on push to main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          sf project deploy start --source-dir force-app/main/default --target-org "$TARGET_ALIAS" --test-level RunLocalTests --wait 15
+
+      - name: 14. Cleanup — Delete Scratch Org
+        if: always()
+        run: |
+          rm -f devhub.auth target.auth
+          sf org delete scratch --target-org "$SCRATCH_ALIAS" --no-prompt || true

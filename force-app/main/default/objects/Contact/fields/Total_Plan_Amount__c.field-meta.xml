@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Plan_Amount__c</fullName>
+    <label>Total Plan Amount</label>
+    <type>Summary</type>
+    <summarizedField>Membership__c.Plan_Amount__c</summarizedField>
+    <summaryForeignKey>Membership__c.Member__c</summaryForeignKey>
+    <summaryOperation>SUM</summaryOperation>
+    <description>Roll-Up Summary: SUM of Membership__c.Plan_Amount__c. Requires Membership__c.Member__c Master-Detail first.</description>
+</CustomField>

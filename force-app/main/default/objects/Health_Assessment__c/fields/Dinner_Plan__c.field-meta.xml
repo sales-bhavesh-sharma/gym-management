@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dinner_Plan__c</fullName>
+    <label>Dinner</label>
+    <type>TextArea</type>
+    <description>Recommended/current dinner meal plan.</description>
+</CustomField>

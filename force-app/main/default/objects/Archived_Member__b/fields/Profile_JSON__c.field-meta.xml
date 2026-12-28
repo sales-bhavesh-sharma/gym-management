@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Profile_JSON__c</fullName>
+    <label>Profile JSON</label>
+    <type>LongTextArea</type>
+    <length>32000</length>
+    <visibleLines>3</visibleLines>
+    <description>JSON snapshot of Emergency Contact, Health &amp; Diet Profile, and Remarks for Cold-to-Hot reactivation.</description>
+</CustomField>
