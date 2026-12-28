@@ -70,7 +70,7 @@ jobs:
       - name: 7. Reuse Existing Scratch Org (or Create New if None Exists)
         id: scratch
         env:
-          SF_SCRATCH_AUTH_URL: ${{ secrets.SF_SCRATCH_AUTH_URL }}
+          SF_SCRATCH_AUTH_URL: ${{ secrets.SF_CI_SCRATCH_AUTH_URL }}
         run: |
           REUSED="false"
           if [ -n "$SF_SCRATCH_AUTH_URL" ]; then
