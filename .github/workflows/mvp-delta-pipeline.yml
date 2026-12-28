@@ -131,8 +131,8 @@ jobs:
           fi
 
           echo "reused=$REUSED" >> "$GITHUB_OUTPUT"
-          sf project deploy start --source-dir force-app/main/default --target-org "$SCRATCH_ALIAS" --wait 15
-          sf org assign permset --name Gym_Manager_Admin --target-org "$SCRATCH_ALIAS"
+          sf project deploy start --source-dir force-app/main/default --target-org "$SCRATCH_ALIAS" --ignore-conflicts --wait 15
+          sf org assign permset --name Gym_Manager_Admin --target-org "$SCRATCH_ALIAS" || true
           sf apex run --file tests/e2e/seed_e2e_data.apex --target-org "$SCRATCH_ALIAS"
 
       - name: 9. Run Apex PMD on Delta Apex Classes (Fail on ANY Violation)
