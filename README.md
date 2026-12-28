@@ -82,8 +82,9 @@ A production-ready Salesforce DX application (`sourceApiVersion: 67.0`) for mana
 ### Required GitHub Secrets
 - `SF_DEVHUB_AUTH_URL` — SFDX Auth URL for the Dev Hub org
 - `SF_TARGET_AUTH_URL` — SFDX Auth URL for the target Gym Management org
+- `SF_SCRATCH_AUTH_URL` *(recommended)* — SFDX Auth URL for a reusable scratch org (prevents hitting the Developer Edition daily scratch org signup limit; if empty/expired, CI automatically creates a new 7-day scratch org).
 
-*(Generate with `sf org auth show-sfdx-auth-url -o GYM-management`.)*
+*(Generate with `sf org auth show-sfdx-auth-url -o GYM-management` or `-o gym-pmd-scratch`.)*
 
 ---
 

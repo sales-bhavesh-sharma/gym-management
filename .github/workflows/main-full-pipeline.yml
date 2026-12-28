@@ -67,14 +67,38 @@ jobs:
           sf org login sfdx-url --sfdx-url-file target.auth --alias "$TARGET_ALIAS"
           rm -f target.auth
 
-      - name: 7. Create Scratch Org & Deploy Entire Package + Seed Data
+      - name: 7. Reuse Existing Scratch Org (or Create New if None Exists)
+        id: scratch
+        env:
+          SF_SCRATCH_AUTH_URL: ${{ secrets.SF_SCRATCH_AUTH_URL }}
         run: |
-          sf org create scratch \
-            --definition-file config/project-scratch-def.json \
-            --alias "$SCRATCH_ALIAS" \
-            --duration-days 1 \
-            --target-dev-hub "$DEVHUB_ALIAS" \
-            --wait 15
+          REUSED="false"
+          if [ -n "$SF_SCRATCH_AUTH_URL" ]; then
+            echo "$SF_SCRATCH_AUTH_URL" > scratch.auth
+            if sf org login sfdx-url --sfdx-url-file scratch.auth --alias "$SCRATCH_ALIAS"; then
+              if sf data query -q "SELECT Id FROM Organization LIMIT 1" --target-org "$SCRATCH_ALIAS" >/dev/null 2>&1; then
+                echo "Reusing existing scratch org ($SCRATCH_ALIAS)."
+                REUSED="true"
+              else
+                echo "Saved scratch org expired or unreachable; will create a new one."
+              fi
+            fi
+            rm -f scratch.auth
+          fi
+
+          if [ "$REUSED" != "true" ]; then
+            ACTIVE_COUNT=$(sf data query -q "SELECT COUNT() FROM ActiveScratchOrg" --target-org "$DEVHUB_ALIAS" --json | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.result?.totalSize ?? 0);")
+            echo "Active scratch orgs on Dev Hub: $ACTIVE_COUNT"
+            echo "Creating new scratch org ($SCRATCH_ALIAS)..."
+            sf org create scratch \
+              --definition-file config/project-scratch-def.json \
+              --alias "$SCRATCH_ALIAS" \
+              --duration-days 7 \
+              --target-dev-hub "$DEVHUB_ALIAS" \
+              --wait 15
+          fi
+
+          echo "reused=$REUSED" >> "$GITHUB_OUTPUT"
           sf project deploy start --source-dir force-app/main/default --target-org "$SCRATCH_ALIAS" --wait 15
           sf org assign permset --name Gym_Manager_Admin --target-org "$SCRATCH_ALIAS"
           sf apex run --file tests/e2e/seed_e2e_data.apex --target-org "$SCRATCH_ALIAS"
@@ -137,8 +161,8 @@ jobs:
         run: |
           sf project deploy start --source-dir force-app/main/default --target-org "$TARGET_ALIAS" --test-level RunLocalTests --wait 15
 
-      - name: 14. Cleanup — Delete Scratch Org
+      - name: 14. Cleanup Temporary Auth Files
         if: always()
         run: |
-          rm -f devhub.auth target.auth
-          sf org delete scratch --target-org "$SCRATCH_ALIAS" --no-prompt || true
+          rm -f devhub.auth target.auth scratch.auth
+          echo "Keeping scratch org alive for reuse across runs (reused=${{ steps.scratch.outputs.reused }})."
