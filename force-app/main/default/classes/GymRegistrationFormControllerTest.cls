@@ -2,6 +2,7 @@
  * @description Unit tests for GymRegistrationFormController covering full member form data,
  *              passport photo selection, supporting document previews, and empty/null cases.
  */
+@SuppressWarnings('PMD.ApexUnitTestClassShouldHaveRunRelevantTestsAnnotation, PMD.MethodNamingConventions')
 @IsTest
 private class GymRegistrationFormControllerTest {
 
