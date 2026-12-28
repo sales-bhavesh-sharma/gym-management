@@ -33,10 +33,10 @@ jobs:
         run: |
           rm -rf changed-sources playwright-report test-results .sfdx-auth devhub.auth target.auth pmd-results.json test-results.json
 
-      - name: 2. Setup Node.js 20
+      - name: 2. Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: 3. Setup Java 17 (Temurin) for Apex PMD
