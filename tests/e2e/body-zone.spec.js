@@ -56,6 +56,19 @@ test.describe('Body Zone Gym Management — Comprehensive Scratch Org UI Tests',
     let frontdoorUrl;
 
     test.beforeAll(() => {
+        const listOut = execSync('sf org list --json', {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore']
+        });
+        const orgs = parseSfJson(listOut).result?.scratchOrgs || [];
+        const isScratch = orgs.some(
+            (o) => o.alias === TARGET_ORG || o.username === TARGET_ORG
+        );
+        if (!isScratch) {
+            throw new Error(
+                `Safety block: "${TARGET_ORG}" is NOT a scratch org. Playwright UI tests are allowed on scratch orgs only.`
+            );
+        }
         runApex(path.join(__dirname, 'seed_e2e_data.apex'));
     });
 
