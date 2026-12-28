@@ -4,6 +4,12 @@ const { execSync } = require('child_process');
 const path = require('path');
 
 const TARGET_ORG = process.env.SF_TARGET_ORG || 'gym-pmd-scratch';
+const BLOCKED_ORGS = new Set(['gym-management', 'gym-target', 'production', 'prod']);
+if (BLOCKED_ORGS.has(TARGET_ORG.toLowerCase())) {
+    throw new Error(
+        `Safety block: Refusing to run Playwright UI tests against non-scratch org "${TARGET_ORG}". Use a scratch org alias instead.`
+    );
+}
 const BLANK_PHOTO = path.join(__dirname, 'fixtures', 'blank-photo.png');
 const BLANK_DOC = path.join(__dirname, 'fixtures', 'blank-document.png');
 
