@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Month_Year__c</fullName>
+    <label>Month Year</label>
+    <type>Text</type>
+    <length>10</length>
+    <required>true</required>
+    <description>Format: YYYY-MM (e.g., 2026-11). Used for sorting and filtering by month.</description>
+</CustomField>

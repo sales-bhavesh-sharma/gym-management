@@ -1,0 +1,69 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:currency_input">
+        <div slot="actions">
+            <span class={totalDueBadgeClass}>Total Due: {formattedTotalDue}</span>
+        </div>
+
+        <div class="slds-p-horizontal_small slds-p-bottom_small">
+            <template if:true={hasAnyDues}>
+                <lightning-input
+                    type="search"
+                    variant="label-hidden"
+                    label="Filter pending dues"
+                    placeholder="Filter by name or phone..."
+                    value={searchTerm}
+                    onchange={handleSearchChange}
+                    class="slds-m-bottom_x-small">
+                </lightning-input>
+            </template>
+
+            <template if:true={hasFilteredDues}>
+                <div class="due-list-scroll">
+                    <template for:each={filteredDues} for:item="m">
+                        <div key={m.contactId} class="due-row slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                            <div class="due-member-info slds-truncate">
+                                <a
+                                    href="javascript:void(0);"
+                                    data-id={m.contactId}
+                                    onclick={handleNavigateMember}
+                                    class="due-member-name">
+                                    {m.memberName}
+                                </a>
+                                <div class="due-phone">{m.phone}</div>
+                            </div>
+                            <div class="due-right-actions slds-grid slds-grid_vertical-align-center">
+                                <span class="due-amount">{m.formattedDue}</span>
+                                <lightning-button
+                                    label="Collect"
+                                    variant="brand"
+                                    data-id={m.contactId}
+                                    onclick={handleCollectClick}
+                                    class="due-collect-btn">
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasFilteredDues}>
+                <template if:true={hasAnyDues}>
+                    <div class="slds-p-around_small slds-text-align_center slds-text-color_weak">
+                        No members match "{searchTerm}".
+                    </div>
+                </template>
+                <template if:false={hasAnyDues}>
+                    <div class="due-empty-state slds-p-around_medium slds-text-align_center">
+                        <lightning-icon
+                            icon-name="utility:success"
+                            size="small"
+                            variant="success"
+                            class="slds-m-right_x-small">
+                        </lightning-icon>
+                        <span>All caught up! No pending dues.</span>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

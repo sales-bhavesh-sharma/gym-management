@@ -1,0 +1,68 @@
+.due-total-badge {
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.due-list-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.due-row {
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.due-row:last-child {
+    border-bottom: none;
+}
+
+.due-member-info {
+    min-width: 0;
+    flex: 1;
+    padding-right: 0.5rem;
+}
+
+.due-member-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #0176d3;
+    text-decoration: none;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.due-member-name:hover {
+    text-decoration: underline;
+}
+
+.due-phone {
+    font-size: 0.72rem;
+    color: #64748b;
+}
+
+.due-right-actions {
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.due-amount {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #c23934;
+}
+
+.due-collect-btn {
+    --slds-c-button-sizing-border: 1px;
+}
+
+.due-empty-state {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.375rem;
+    color: #166534;
+    font-weight: 500;
+    font-size: 0.85rem;
+}

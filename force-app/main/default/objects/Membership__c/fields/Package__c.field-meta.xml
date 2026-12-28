@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Package__c</fullName>
+    <label>Package</label>
+    <type>Picklist</type>
+    <required>true</required>
+    <valueSet>
+        <restricted>false</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>1 Month</fullName><default>false</default><label>1 Month</label></value>
+            <value><fullName>2 Month</fullName><default>false</default><label>2 Month</label></value>
+            <value><fullName>3 Month</fullName><default>false</default><label>3 Month</label></value>
+            <value><fullName>4 Month</fullName><default>false</default><label>4 Month</label></value>
+            <value><fullName>6 Month</fullName><default>false</default><label>6 Month</label></value>
+            <value><fullName>1 Year</fullName><default>false</default><label>1 Year</label></value>
+            <value><fullName>Trial</fullName><default>false</default><label>Trial</label></value>
+            <value><fullName>Fitpass</fullName><default>false</default><label>Fitpass</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <description>Membership package purchased (maps TRAIL to Trial from source data).</description>
+</CustomField>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Returning_Memberships</fullName>
+    <columns>NAME</columns>
+    <columns>Member__c</columns>
+    <columns>Package__c</columns>
+    <columns>Start_Date__c</columns>
+    <columns>Gap_Days_Since_Last_Plan__c</columns>
+    <columns>Previous_Membership__c</columns>
+    <columns>Plan_Amount__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Is_Returning_Member__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Returning Memberships</label>
+</ListView>

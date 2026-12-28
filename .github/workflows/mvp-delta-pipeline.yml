@@ -1,0 +1,234 @@
+name: MVP Delta CI/CD Pipeline
+
+on:
+  pull_request:
+    branches:
+      - MVP
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  DEVHUB_ALIAS: devhub
+  TARGET_ALIAS: gym-target
+  SCRATCH_ALIAS: ci-mvp-scratch
+  MIN_COVERAGE: 95
+
+jobs:
+  mvp-delta-checks:
+    name: Delta PMD, UI & Apex Tests -> Validate & Merge to MVP
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 1. Clean workspace & checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+
+      - name: 1b. Remove leftover temporary folders
+        run: |
+          rm -rf changed-sources playwright-report test-results .sfdx-auth devhub.auth target.auth pmd-results.json test-results.json
+
+      - name: 2. Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 3. Setup Java 17 (Temurin) for Apex PMD
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. Install Salesforce CLI, Code Analyzer (PMD) & Delta Plugin
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install @salesforce/plugin-code-analyzer
+          echo y | sf plugins install sfdx-git-delta
+
+      - name: 5. Install project dependencies & Playwright Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 6. Generate Delta Changes against origin/MVP
+        id: delta
+        run: |
+          BASE_REF="origin/MVP"
+          if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
+            BASE_REF="HEAD~1"
+          fi
+          mkdir -p changed-sources
+          sf sgd source delta --to HEAD --from "$BASE_REF" --output changed-sources --generate-delta
+
+          CHANGED_APEX=$(git diff --name-only "$BASE_REF"...HEAD -- 'force-app/main/default/classes/*.cls' || true)
+          echo "Changed Apex files:"
+          echo "${CHANGED_APEX:-none}"
+          echo "has_apex=$( [ -n "$CHANGED_APEX" ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+
+          # Store changed Apex files as space-separated args for PMD
+          APEX_ARGS=$(echo "$CHANGED_APEX" | xargs -r printf '%s ')
+          echo "apex_files=$APEX_ARGS" >> "$GITHUB_OUTPUT"
+
+          # Map changed Apex classes to matching *Test classes
+          TEST_CLASSES=""
+          for f in $CHANGED_APEX; do
+            BASE=$(basename "$f" .cls)
+            if [[ "$BASE" == *Test ]]; then
+              TEST_CLASSES="$TEST_CLASSES $BASE"
+            elif [ -f "force-app/main/default/classes/${BASE}Test.cls" ]; then
+              TEST_CLASSES="$TEST_CLASSES ${BASE}Test"
+            fi
+          done
+          TEST_CLASSES=$(echo "$TEST_CLASSES" | tr ' ' '\n' | sort -u | grep -v '^$' | xargs || true)
+          echo "Selected Apex test classes: ${TEST_CLASSES:-ALL}"
+          echo "test_classes=$TEST_CLASSES" >> "$GITHUB_OUTPUT"
+
+      - name: 7. Authorize Dev Hub & Target Gym Management Org
+        run: |
+          echo "${{ secrets.SF_DEVHUB_AUTH_URL }}" > devhub.auth
+          sf org login sfdx-url --sfdx-url-file devhub.auth --alias "$DEVHUB_ALIAS" --set-default-dev-hub
+          rm -f devhub.auth
+
+          echo "${{ secrets.SF_TARGET_AUTH_URL }}" > target.auth
+          sf org login sfdx-url --sfdx-url-file target.auth --alias "$TARGET_ALIAS"
+          rm -f target.auth
+
+      - name: 8. Reuse Existing Scratch Org (or Create New if None Exists)
+        id: scratch
+        env:
+          SF_SCRATCH_AUTH_URL: ${{ secrets.SF_CI_SCRATCH_AUTH_URL }}
+        run: |
+          REUSED="false"
+          if [ -n "$SF_SCRATCH_AUTH_URL" ]; then
+            echo "$SF_SCRATCH_AUTH_URL" > scratch.auth
+            if sf org login sfdx-url --sfdx-url-file scratch.auth --alias "$SCRATCH_ALIAS"; then
+              if sf data query -q "SELECT Id FROM Organization LIMIT 1" --target-org "$SCRATCH_ALIAS" >/dev/null 2>&1; then
+                echo "Reusing existing scratch org ($SCRATCH_ALIAS)."
+                REUSED="true"
+              else
+                echo "Saved scratch org expired or unreachable; will create a new one."
+              fi
+            fi
+            rm -f scratch.auth
+          fi
+
+          if [ "$REUSED" != "true" ]; then
+            ACTIVE_COUNT=$(sf data query -q "SELECT COUNT() FROM ActiveScratchOrg" --target-org "$DEVHUB_ALIAS" --json | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.result?.totalSize ?? 0);")
+            echo "Active scratch orgs on Dev Hub: $ACTIVE_COUNT"
+            echo "Creating new scratch org ($SCRATCH_ALIAS)..."
+            sf org create scratch \
+              --definition-file config/project-scratch-def.json \
+              --alias "$SCRATCH_ALIAS" \
+              --duration-days 7 \
+              --target-dev-hub "$DEVHUB_ALIAS" \
+              --wait 15
+          fi
+
+          echo "reused=$REUSED" >> "$GITHUB_OUTPUT"
+          sf project deploy start --source-dir force-app/main/default --target-org "$SCRATCH_ALIAS" --ignore-conflicts --wait 15
+          sf org assign permset --name Gym_Manager_Admin --target-org "$SCRATCH_ALIAS" || true
+          sf apex run --file tests/e2e/seed_e2e_data.apex --target-org "$SCRATCH_ALIAS"
+
+      - name: 9. Run Apex PMD on Delta Apex Classes (Fail on ANY Violation)
+        if: steps.delta.outputs.has_apex == 'true'
+        run: |
+          WORKSPACE_ARGS=""
+          for f in ${{ steps.delta.outputs.apex_files }}; do
+            if [ -f "$f" ]; then
+              WORKSPACE_ARGS="$WORKSPACE_ARGS --workspace $f"
+            fi
+          done
+          if [ -n "$WORKSPACE_ARGS" ]; then
+            sf code-analyzer run --config-file code-analyzer.yml --rule-selector pmd:Apex $WORKSPACE_ARGS --output-file pmd-results.json
+            VIOL_COUNT=$(node -e "const d = require('./pmd-results.json'); console.log((d.violations || []).length);")
+            echo "PMD violations found: $VIOL_COUNT"
+            if [ "$VIOL_COUNT" -gt 0 ]; then
+              echo "::error::Apex PMD found $VIOL_COUNT violation(s). Failing pipeline."
+              node -e "const d = require('./pmd-results.json'); for (const v of d.violations) { const l = v.locations?.[0] || {}; console.log(l.file + ':' + l.startLine + ' [' + v.rule + '] ' + v.message); }"
+              exit 1
+            fi
+          fi
+
+      - name: 10. Run Playwright UI Tests on Scratch Org (Affected Features)
+        env:
+          SF_TARGET_ORG: ci-mvp-scratch
+        run: |
+          npx playwright test
+
+      - name: 11. Upload Playwright Report on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvp-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: 12. Run Apex Unit Tests & Enforce 95% Coverage Gate
+        run: |
+          TESTS="${{ steps.delta.outputs.test_classes }}"
+          if [ -n "$TESTS" ]; then
+            TEST_ARGS=""
+            for t in $TESTS; do
+              TEST_ARGS="$TEST_ARGS --class-names $t"
+            done
+            sf apex run test $TEST_ARGS --code-coverage --result-format json --wait 15 --target-org "$SCRATCH_ALIAS" > test-results.json
+          else
+            sf apex run test --test-level RunLocalTests --code-coverage --result-format json --wait 15 --target-org "$SCRATCH_ALIAS" > test-results.json
+          fi
+
+          node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync('test-results.json', 'utf8');
+            const data = JSON.parse(raw.slice(raw.indexOf('{')));
+            const summary = data.result.summary;
+            console.log('Outcome:', summary.outcome);
+            console.log('Pass Rate:', summary.passRate);
+            console.log('Org Wide Coverage:', summary.orgWideCoverage);
+            const covNum = parseFloat(String(summary.orgWideCoverage || '0').replace('%', ''));
+            if (summary.outcome !== 'Passed') {
+              console.error('Apex tests failed.');
+              process.exit(1);
+            }
+            if (covNum < Number(process.env.MIN_COVERAGE)) {
+              console.error('Coverage ' + covNum + '% is below required ' + process.env.MIN_COVERAGE + '%.');
+              process.exit(1);
+            }
+          "
+
+      - name: 13. Validate Delta Package in Gym Management Org (Dry-Run)
+        run: |
+          if [ -f changed-sources/package/package.xml ] && grep -q '<types>' changed-sources/package/package.xml; then
+            sf project deploy start --dry-run --manifest changed-sources/package/package.xml --target-org "$TARGET_ALIAS" --test-level RunLocalTests --wait 15
+          else
+            echo "No metadata delta in package.xml — skipping target dry-run."
+          fi
+
+      - name: 14. Deploy Validated Delta Package to Gym Management Org
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ -f changed-sources/package/package.xml ] && grep -q '<types>' changed-sources/package/package.xml; then
+            sf project deploy start --manifest changed-sources/package/package.xml --target-org "$TARGET_ALIAS" --test-level RunLocalTests --wait 15
+          else
+            echo "No metadata delta in package.xml — skipping target deploy."
+          fi
+
+      - name: 15. Enable Auto-Merge PR into MVP
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ github.event.pull_request.number }}" --auto --squash
+
+      - name: 16. Cleanup Temporary Auth Files
+        if: always()
+        run: |
+          rm -f devhub.auth target.auth scratch.auth
+          echo "Keeping scratch org alive for reuse across runs (reused=${{ steps.scratch.outputs.reused }})."

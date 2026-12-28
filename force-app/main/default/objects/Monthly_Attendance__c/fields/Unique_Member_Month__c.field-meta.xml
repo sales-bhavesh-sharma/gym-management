@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unique_Member_Month__c</fullName>
+    <label>Unique Member Month Key</label>
+    <type>Text</type>
+    <length>50</length>
+    <externalId>true</externalId>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+    <description>Populated via Flow as Member__c + '_' + Month_Year__c to prevent duplicate monthly sheets per member.</description>
+</CustomField>

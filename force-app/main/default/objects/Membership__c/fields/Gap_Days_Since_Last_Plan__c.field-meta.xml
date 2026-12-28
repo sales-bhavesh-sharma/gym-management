@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Gap_Days_Since_Last_Plan__c</fullName>
+    <label>Days Since Last Plan</label>
+    <type>Number</type>
+    <precision>5</precision>
+    <scale>0</scale>
+    <formula>IF(NOT(ISBLANK(Previous_Membership__c)), MAX(0, Start_Date__c - Previous_Membership__r.End_Date__c), IF(NOT(ISBLANK(Member__r.Last_Archived_End_Date__c)), MAX(0, Start_Date__c - Member__r.Last_Archived_End_Date__c), NULL))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <description>Shows exact days elapsed between previous Hot plan or Cold archived plan end date and new plan start.</description>
+</CustomField>

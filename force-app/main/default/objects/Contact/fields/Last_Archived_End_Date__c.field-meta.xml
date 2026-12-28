@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Archived_End_Date__c</fullName>
+    <label>Last Archived End Date</label>
+    <type>Date</type>
+    <description>Hot/Cold Bridge Field: populated from Archived_Member__b.Last_End_Date__c upon reactivation to compute returning-client gap.</description>
+</CustomField>

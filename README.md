@@ -1,58 +1,110 @@
-# Gym Management - Salesforce DX Project
+# Body Zone — Gym Management (Salesforce DX)
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+A production-ready Salesforce DX application (`sourceApiVersion: 67.0`) for managing gym operations end-to-end — member onboarding, memberships, installment payments, front-desk attendance, printable admission PDFs, multi-tab Excel exports, Big Object cold archiving, automated Apex PMD quality gates, Playwright UI automation, and dual GitHub Actions CI/CD pipelines.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+---
 
-## Prerequisites
+## Key Features Implemented
 
-Before you start, make sure you have:
+### 1. Member Registration & Reactivation (`Gym_Member_Registration_Flow`)
+- Unified Step 0 mobile lookup checking both **Hot `Contact`** records and **Cold `Archived_Member__b`** Big Objects (`GymReactivationService`).
+- Deferred single-transaction DML with inline toggles for:
+  - Additional Client Details
+  - Health Assessment & Diet Plan (live BMI calculation)
+  - Membership Plan (auto-calculated end date, stamps `Is_Registration_Membership__c = true` only for brand-new members)
+  - Payment Recording (live remaining balance calculation)
+  - File & Photo Uploads (**Passport Photo** tagged as `MEMBER_PASSPORT_PHOTO` via `GymMemberPhotoService`, plus supporting ID/medical documents).
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+### 2. Body Zone Home Page (`Body_Zone_Home_Page`)
+- **Action Bar (`gymHomeActionBar`):**
+  - `+ Register / Search Client` modal (`gymRegistrationModal`).
+  - **Export Sheets** menu generating LWS-safe single/multi-tab `.xlsx` workbooks (`sheetjs` Static Resource) for **Monthly Attendance**, **Cash Collection**, and **Client Details** across Current Month, Specific Month, Indian Financial Year (Apr–Mar), Calendar Year, and Custom Month Range (`GymExportController`).
+- **Overview Dashboard (`Body_Zone_Overview_Dashboard`):**
+  - Powered by 5 custom reports in `Gym_Management_Reports` and custom report type `Payments_With_Details`.
+- **Front-Desk Check-In (`gymDailyAttendance`):**
+  - Search-to-check-in, Check-Out timestamps, Undo check-in, bulk Mark/Remove Holiday for today or any past date, and clickable `Due ₹X` badges.
+  - Compact 1-record-per-member-per-month JSON storage (`Monthly_Attendance__c.Daily_Log_JSON__c`, `LongTextArea(10000)`).
+- **Pending Dues & Payment Collection (`gymDuePaymentsList` + `gymCollectPaymentModal`):**
+  - Real-time cross-component refresh via Lightning Message Channel **`GymPaymentSync__c`**.
+  - Validated partial/full installment collection (`GymDuePaymentController`).
 
-## Project Structure
+### 3. Printable Admission Form PDF (`GymMemberRegistrationForm.page`)
+- Rendered with Flying Saucer (`renderAs="pdf"`) backed by `GymRegistrationFormController`.
+- Displays Body Zone logo (`Body_Zone_Logo`), Registration Number (`Contact.Registration_Number__c`), top-right passport-size photo, health assessment, **first-time registration membership only** (`Is_Registration_Membership__c = true`) with its linked payments, rules, and Page 2+ supporting documents.
+- Accessible directly from the Registration Flow completion screen and via `gymRegistrationFormButton` on the Member Record Page.
 
-Your DX project follows this structure:
+### 4. Cold Storage Archiving (Big Objects)
+- Monthly scheduled job (`GymArchiveScheduler` → `GymArchiveBatch`) moves expired, zero-due members (`> 60 days`) into `Archived_Member__b`, `Archived_Membership__b`, and `Archived_Payment__b` (preserving latest height/weight, diet, and emergency details inside `Profile_JSON__c`).
+- `gymMemberArchiveHistory` LWC (`GymArchiveHistoryController`) displays historical cold-storage records directly on Contact pages.
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+### 5. Data Protection & Security
+- **7 Standard Validation Rules:**
+  - `Contact`: `Valid_Indian_Mobile`, `Valid_DOB`
+  - `Membership__c`: `Positive_Plan_Amount`, `Valid_Membership_Dates`
+  - `Payment__c`: `Positive_Payment_Amount`, `Valid_Payment_Date`
+  - `Health_Assessment__c`: `Valid_Height_And_Weight`
+- **Sharing & FLS:** All Apex classes use `with sharing`, `WITH USER_MODE` SOQL, user-mode DML, and `Schema.sObjectType.*.isAccessible()` guards for Big Objects.
+- **Permission Set:** `Gym_Manager_Admin` grants full CRUD/FLS, app/tab/record-type visibility, VF/Apex access, `RunFlow`, and `Gym_Member_Registration_Flow` access.
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+### 6. Automation & Scheduled Jobs
+- **8 Active Flows (0 Apex Triggers):**
+  - `Gym_Member_Registration_Flow` (Screen Flow)
+  - `Attendance_Before_Save_Unique_Key`
+  - `Contact_Before_Save_Payment_Status`
+  - `Membership_Before_Save_Returning_Logic`
+  - `Membership_After_Save_Update_Contact`
+  - `Payment_Before_Save_Sync_Member`
+  - `Payment_After_Save_Update_Status`
+  - `Daily_Membership_Expiry_Check` (Scheduled daily)
 
-## Get Started
+---
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+## Testing & Quality Gates
 
-## Common Salesforce CLI Commands
+- **Apex Unit Tests (`TestDataFactory` + 7 `*Test` classes):**
+  - 33/33 passing, **96% org-wide coverage** (`>= 95%` gate enforced in CI).
+- **Apex PMD (`@salesforce/plugin-code-analyzer`):**
+  - **0 violations** across all 17 Apex classes (`code-analyzer.yml`).
+- **Playwright E2E & Negative Validation Suite (`tests/e2e/body-zone.spec.js`):**
+  - **21 verified tests** (`UI-01` to `UI-21`: 12 positive, 9 negative validation/required-field checks).
+  - Enforces a strict runtime **`isScratch`** check — UI tests can **only** execute on scratch orgs, never on the main org.
+  - Self-contained seed script (`tests/e2e/seed_e2e_data.apex`) and blank PNG fixtures (`tests/e2e/fixtures/`).
 
-Here are common CLI commands that you'll use the most:
+---
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+## CI/CD Pipelines (GitHub Actions)
 
-## Use Agentforce Vibes to Build Lightning Apps
+| Workflow | Target Branch | Scope |
+|---|---|---|
+| `.github/workflows/mvp-delta-pipeline.yml` | **`MVP`** | Delta changes (`sfdx-git-delta`), changed Apex PMD, scratch org Playwright UI tests, changed/related Apex tests (`>= 95%`), target org dry-run & deploy, PR auto-merge |
+| `.github/workflows/main-full-pipeline.yml` | **`main`** | Full codebase Apex PMD, scratch org full deploy, all 21 Playwright UI tests, full `RunLocalTests` (`>= 95%`), full dry-run validate (and deploy on push to `main`) |
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+### Required GitHub Secrets
+- `SF_DEVHUB_AUTH_URL` — SFDX Auth URL for the Dev Hub org
+- `SF_TARGET_AUTH_URL` — SFDX Auth URL for the target Gym Management org
+- `SF_SCRATCH_AUTH_URL` *(recommended)* — SFDX Auth URL for a reusable scratch org (prevents hitting the Developer Edition daily scratch org signup limit; if empty/expired, CI automatically creates a new 7-day scratch org).
 
-## Additional Resources
+*(Generate with `sf org auth show-sfdx-auth-url -o GYM-management` or `-o gym-pmd-scratch`.)*
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+---
 
+## Local Commands
+
+```bash
+# Run Apex PMD locally
+sf code-analyzer run --config-file code-analyzer.yml --rule-selector pmd:Apex --workspace force-app/main/default/classes
+
+# Run Apex unit tests with code coverage on scratch org
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 15 -o <scratch-alias>
+
+# Run Playwright UI tests on a scratch org (headless / headed)
+SF_TARGET_ORG=<scratch-alias> npx playwright test
+SF_TARGET_ORG=<scratch-alias> npx playwright test --headed
+```
+
+---
+
+## Additional Documentation
+- **Technical Design Document:** [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md)
+- **Component & Coverage Inventory (Excel):** [docs/Gym_Management_Component_Inventory.xlsx](docs/Gym_Management_Component_Inventory.xlsx)
+- **Raw PMD Report:** [docs/pmd_report.json](docs/pmd_report.json)

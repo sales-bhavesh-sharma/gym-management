@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Diet_Type__c</fullName>
+    <label>Diet Type</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Veg</fullName><default>false</default><label>Veg</label></value>
+            <value><fullName>Non Veg</fullName><default>false</default><label>Non Veg</label></value>
+            <value><fullName>Egg</fullName><default>false</default><label>Egg</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <description>Member dietary preference. Restricted picklist (maps to Dietary Facts radio buttons on intake form).</description>
+</CustomField>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <description>Before-Save Flow on Monthly_Attendance__c create/update. Sets Unique_Member_Month__c = Member__c + '_' + Month_Year__c to prevent duplicate monthly sheets.</description>
+    <formulas>
+        <name>UniqueKeyFormula</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.Member__c} &amp; '_' &amp; {!$Record.Month_Year__c}</expression>
+    </formulas>
+    <interviewLabel>Attendance Before Save Unique Key {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Attendance Before Save Unique Key</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <assignments>
+        <name>Set_Unique_Member_Month</name>
+        <label>Set Unique Member Month</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Unique_Member_Month__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>UniqueKeyFormula</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Unique_Member_Month</targetReference>
+        </connector>
+        <object>Monthly_Attendance__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

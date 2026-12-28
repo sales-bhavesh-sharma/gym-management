@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Daily_Log_JSON__c</fullName>
+    <label>Daily Log JSON</label>
+    <type>LongTextArea</type>
+    <length>10000</length>
+    <visibleLines>3</visibleLines>
+    <description>Compact daily attendance map for days 1-31 supporting status and check-in/out times (e.g., {"6":{"s":"P","in":"18:15","out":"19:40"}}); rendered via LWC.</description>
+</CustomField>
